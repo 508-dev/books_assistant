@@ -71,6 +71,8 @@ CUSTOM_FIELDS = {
             "module": "Books Assistant",
         }
     ],
+    "Payment Entry": [{"fieldname": "books_assistant_source", "label": "Made With", "fieldtype": "Data", "read_only": 1, "hidden": 1, "no_copy": 1, "insert_after": "remarks", "module": "Books Assistant", "description": "Which Books Assistant tool created this (Pay what we owe or Bank Review)."}],
+    "Journal Entry": [{"fieldname": "books_assistant_source", "label": "Made With", "fieldtype": "Data", "read_only": 1, "hidden": 1, "no_copy": 1, "insert_after": "user_remark", "module": "Books Assistant", "description": "Which Books Assistant tool created this (Pay what we owe or Bank Review)."}],
     "Purchase Invoice": [
         {
             "fieldname": "client_invoice",
@@ -95,6 +97,8 @@ def create_fields():
             {"doctype": "Role", "role_name": BILLING_APPROVER, "desk_access": 1, "is_custom": 1}
         ).insert(ignore_permissions=True)
     initialise_settings()
+    if frappe.db.exists("DocType", "Automation Settings") and not frappe.db.get_single_value("Automation Settings", "payment_gate"):
+        frappe.db.set_single_value("Automation Settings", "payment_gate", "Block")
     if frappe.db.exists("DocType", "Custom HTML Block"):
         from books_assistant import start_page
 

@@ -346,6 +346,13 @@ class Context:
 
 
 def execute(s):
+    from books_assistant.payment_gate import BANK_REVIEW, allow
+
+    with allow(BANK_REVIEW):
+        return _execute(s)
+
+
+def _execute(s):
     if s["kind"] == "match":
         link(s["bank_transaction"], s["voucher_type"], s["voucher"], s["amount"])
         return _("Matched to {0}").format(s["voucher"])
