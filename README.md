@@ -8,6 +8,27 @@ Prepares routine bookkeeping in ERPNext so a person only has to approve it. Noth
 - [Invoice emails](#invoice-emails): sent on approval, with chosen recipients and PDF layout, and bounce handling.
 - [Automation Settings](#automation-settings): what the automations are doing, and a switch for each.
 - [Start Here page](#start-here-page): big buttons for the common tasks, as everyone's landing page.
+- [Payments only through the tools](#payments-only-through-the-tools): payments made by hand are refused, except for the people you choose.
+
+## Payments only through the tools
+
+People don't always follow the process, and payments made by hand have gone wrong: the wrong bank, or a transfer fee entered as a tax. So by default (**Automation Settings → Payment process**, mode **Block**), these are refused unless they come from **Pay what we owe** or **Bank Review**:
+- new Payment Entries;
+- Journal Entries that touch a bank or cash account;
+- bills with **Is Paid** ticked.
+
+The two tools tag what they create in a hidden **Made With** field.
+
+- **Who's exempt:** the people listed under **Can Still Make Payments by Hand**, plus Administrator (scripts and migrations).
+- **Always allowed:** corrections, meaning amendments of a cancelled payment.
+- **Not covered:** changes ERPNext makes to submitted documents, and journal entries that don't touch a bank (accruals, corrections, write-offs).
+- **Warn** mode saves with a warning instead. **Off** turns the gate off.
+
+For everyone else, the forms point the right way:
+- **Create → Payment on a bill** opens Pay what we owe for that bill.
+- **Create → Payment on a client invoice** explains that client payments are recorded from Bank Review.
+- **A new Payment Entry started by hand** says up front that it won't save.
+- **Is Paid** is hidden on bills.
 
 ## Start Here page
 

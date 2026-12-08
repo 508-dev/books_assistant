@@ -2,6 +2,18 @@
 // Automation Settings and the customer's (or default) PDF layout.
 frappe.ui.form.on("Sales Invoice", {
 	refresh(frm) {
+		// Client payments are recorded from Bank Review once the money arrives, not by hand.
+		const gate = frappe.boot.books_assistant_payment_gate || {};
+		if (frm.cscript && gate.mode && gate.mode !== "Off" && !gate.can_pay_by_hand) {
+			frm.cscript.make_payment_entry = () =>
+				frappe.msgprint({
+					title: __("Recorded from Bank Review"),
+					message: __(
+						"When the client's payment arrives in our bank, open <a href='/app/bank-review'>Bank Review</a>: it suggests \"Payment from {0} for {1}\" and records it when you approve.",
+						[frappe.utils.escape_html(frm.doc.customer), frm.doc.name]
+					),
+				});
+		}
 		if (frm.doc.docstatus !== 1 || frm.doc.is_return) return;
 		frm.add_custom_button(__("Email Invoice"), () => books_assistant.email_invoice(frm));
 	},

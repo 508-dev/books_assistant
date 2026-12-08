@@ -121,6 +121,13 @@ def credit_entries(supplier):
 
 def apply_credit(supplier, bill_names):
     """Apply the supplier's unapplied credit to these bills, oldest bill and oldest credit first."""
+    from books_assistant.payment_gate import PAY_WHAT_WE_OWE, allow
+
+    with allow(PAY_WHAT_WE_OWE):
+        return _apply_credit(supplier, bill_names)
+
+
+def _apply_credit(supplier, bill_names):
     pr = _reconciliation(supplier)
     payments = sorted((p.as_dict() for p in pr.payments), key=lambda p: (p.posting_date, p.reference_name))
     invoices = sorted(
@@ -157,6 +164,7 @@ def new_payment(supplier, bills, bank_gl):
     pe.bank_account = frappe.db.get_value("Bank Account", {"account": bank_gl, "is_company_account": 1}, "name")
     pe.posting_date = pe.reference_date = today()
     pe.reference_no = payout_reference(bank_gl, supplier)
+    pe.books_assistant_source = "Pay what we owe"  # lets the payment gate know this came from the tool
     return pe
 
 
